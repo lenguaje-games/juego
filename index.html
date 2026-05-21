@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Super Quiz de Palabras</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      background: #FFF0D6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      font-family: 'Nunito', sans-serif;
+    }
+
+    /* Decoración de fondo */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        radial-gradient(circle at 10% 20%, #FFD16655 0%, transparent 40%),
+        radial-gradient(circle at 90% 80%, #B5D4F455 0%, transparent 40%),
+        radial-gradient(circle at 80% 10%, #C0DD9755 0%, transparent 35%),
+        radial-gradient(circle at 20% 90%, #ED93B155 0%, transparent 35%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .card {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 560px;
+      background: #FFFFFF;
+      border-radius: 28px;
+      border: 3px solid #FFD166;
+      overflow: hidden;
+      box-shadow: 0 8px 32px #FFD16640;
+    }
+
+    /* Header */
+    .header {
+      background: linear-gradient(135deg, #FFD166 0%, #FFBA08 100%);
+      padding: 22px 24px 18px;
+      text-align: center;
+      border-bottom: 3px solid #F4A829;
+    }
+
+    .header-title {
+      font-family: 'Fredoka One', sans-serif;
+      font-size: 30px;
+      color: #7B3F00;
+      margin-bottom: 4px;
+      text-shadow: 1px 2px 0 #FFBA0860;
+    }
+
+    .header-sub {
+      font-size: 14px;
+      color: #A0522D;
+      font-weight: 600;
+    }
+
+    .deco-row {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 10px;
+      font-size: 24px;
+      animation: bounce 2s infinite;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+
+    /* Body */
+    .body { padding: 22px 22px 26px; }
+
+    .cloud-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 22px;
+      margin-bottom: 10px;
+      opacity: 0.5;
+    }
+
+    /* Progress */
+    .pbar-wrap { margin-bottom: 12px; }
+    .pbar-bg {
+      background: #FFE5B4;
+      border-radius: 99px;
+      height: 16px;
+      border: 2px solid #F4A829;
+      overflow: hidden;
+    }
+    .pbar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #06D6A0, #1D9E75);
+      border-radius: 99px;
+      transition: width 0.5s cubic-bezier(.4,0,.2,1);
+    }
+    .pbar-label {
+      text-align: center;
+      font-size: 13px;
+      color: #A0522D;
+      margin-top: 5px;
+      font-weight: 600;
+    }
+
+    /* Stars */
+    .stars-row {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .star {
+      font-size: 24px;
+      transition: transform 0.3s;
+      filter: grayscale(1) opacity(0.4);
+    }
+    .star.lit {
+      filter: none;
+      animation: starPop 0.4s ease;
+    }
+    @keyframes starPop {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.5) rotate(15deg); }
+      100% { transform: scale(1); }
+    }
+
+    .score-chip {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: #EEEDFE;
+      border: 2px solid #7F77DD;
+      border-radius: 99px;
+      padding: 5px 16px;
+      font-size: 14px;
+      color: #3C3489;
+      font-family: 'Fredoka One', sans-serif;
+      margin-bottom: 16px;
+      width: fit-content;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    /* Question */
+    .q-card {
+      background: #F0F8FF;
+      border: 2.5px solid #85B7EB;
+      border-radius: 20px;
+      padding: 18px 16px 14px;
+      margin-bottom: 16px;
+    }
+    .q-num {
+      font-size: 14px;
+      color: #378ADD;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .q-text {
+      font-size: 19px;
+      color: #2C2C2A;
+      line-height: 1.4;
+      font-family: 'Fredoka One', sans-serif;
+    }
+
+    /* Options */
+    .opts { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
+
+    .opt-btn {
+      background: #FFFFFF;
+      border: 2.5px solid #B5D4F4;
+      border-radius: 14px;
+      padding: 13px 16px;
+      font-size: 16px;
+      color: #2C2C2A;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-family: 'Fredoka One', sans-serif;
+      transition: transform 0.15s, background 0.15s, border-color 0.15s;
+    }
+    .opt-btn:hover:not(:disabled) {
+      background: #E6F1FB;
+      border-color: #378ADD;
+      transform: scale(1.02);
+    }
+    .opt-btn:disabled { cursor: default; }
+    .opt-btn.correct {
+      background: #EAF3DE;
+      border-color: #3B6D11;
+      color: #27500A;
+      transform: scale(1.01);
+    }
+    .opt-btn.wrong {
+      background: #FCEBEB;
+      border-color: #A32D2D;
+      color: #501313;
+    }
+
+    .opt-key {
+      width: 34px; height: 34px;
+      border-radius: 50%;
+      background: #E6F1FB;
+      color: #185FA5;
+      font-size: 16px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      font-family: 'Fredoka One', sans-serif;
+      border: 2px solid #B5D4F4;
+    }
+    .opt-btn.correct .opt-key { background: #C0DD97; color: #27500A; border-color: #3B6D11; }
+    .opt-btn.wrong .opt-key { background: #F7C1C1; color: #791F1F; border-color: #A32D2D; }
+
+    /* Feedback */
+    .feedback {
+      border-radius: 14px;
+      padding: 13px 16px;
+      font-size: 15px;
+      margin-bottom: 14px;
+      display: none;
+      line-height: 1.5;
+      font-weight: 600;
+    }
+    .feedback.show { display: block; }
+    .feedback.correct { background: #EAF3DE; color: #27500A; border: 2px solid #639922; }
+    .feedback.wrong { background: #FCEBEB; color: #791F1F; border: 2px solid #E24B4A; }
+
+    .next-btn {
+      display: none;
+      background: linear-gradient(135deg, #FFD166, #FFBA08);
+      border: 2.5px solid #F4A829;
+      border-radius: 14px;
+      padding: 14px 28px;
+      font-size: 18px;
+      cursor: pointer;
+      color: #7B3F00;
+      font-family: 'Fredoka One', sans-serif;
+      width: 100%;
+      transition: transform 0.15s;
+      box-shadow: 0 4px 12px #FFD16650;
+    }
+    .next-btn.show { display: block; }
+    .next-btn:hover { transform: scale(1.03); }
+    .next-btn:active { transform: scale(0.98); }
+
+    /* Result */
+    .result { display: none; text-align: center; padding: 10px 10px 10px; }
+    .result.show { display: block; }
+
+    .result-confetti {
+      font-size: 70px;
+      margin-bottom: 10px;
+      animation: wiggle 0.6s ease;
+    }
+    @keyframes wiggle {
+      0%,100%{transform:rotate(0)} 25%{transform:rotate(-10deg)} 75%{transform:rotate(10deg)}
+    }
+
+    .result-title {
+      font-size: 28px;
+      color: #7B3F00;
+      font-family: 'Fredoka One', sans-serif;
+      margin-bottom: 8px;
+    }
+    .result-stars-row { font-size: 34px; margin-bottom: 10px; }
+    .result-score {
+      font-size: 52px;
+      color: #06D6A0;
+      font-family: 'Fredoka One', sans-serif;
+      margin-bottom: 6px;
+      text-shadow: 1px 2px 0 #04A87E40;
+    }
+    .result-msg {
+      font-size: 16px;
+      color: #A0522D;
+      margin-bottom: 24px;
+      line-height: 1.6;
+      font-weight: 600;
+      max-width: 360px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .restart-btn {
+      background: linear-gradient(135deg, #06D6A0, #04A87E);
+      border: 2.5px solid #04A87E;
+      border-radius: 14px;
+      padding: 15px 36px;
+      font-size: 19px;
+      cursor: pointer;
+      color: #FFFFFF;
+      font-family: 'Fredoka One', sans-serif;
+      transition: transform 0.15s;
+      box-shadow: 0 4px 14px #06D6A050;
+    }
+    .restart-btn:hover { transform: scale(1.04); }
+    .restart-btn:active { transform: scale(0.97); }
+
+    .footer-deco {
+      background: #FFF8E7;
+      border-top: 2px dashed #FFD166;
+      padding: 10px;
+      text-align: center;
+      font-size: 20px;
+      letter-spacing: 4px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="card">
+
+  <div class="header">
+    <div class="header-title">Super Quiz de Palabras</div>
+    <div class="header-sub">Aprende sobre adjetivos y descripciones</div>
+    <div class="deco-row">
+      <span>🌈</span><span>🐱</span><span>📚</span><span>🐶</span><span>⭐</span>
+    </div>
+  </div>
+
+  <div class="body">
+
+    <div id="quiz-main">
+      <div class="cloud-row">
+        <span>☁️</span><span>🌤️</span><span>☁️</span>
+      </div>
+
+      <div class="pbar-wrap">
+        <div class="pbar-bg"><div class="pbar-fill" id="pbar" style="width:0%"></div></div>
+        <div class="pbar-label" id="pbar-label">Pregunta 1 de 7</div>
+      </div>
+
+      <div class="stars-row" id="stars-row">
+        <span class="star" id="s0">⭐</span>
+        <span class="star" id="s1">⭐</span>
+        <span class="star" id="s2">⭐</span>
+        <span class="star" id="s3">⭐</span>
+        <span class="star" id="s4">⭐</span>
+        <span class="star" id="s5">⭐</span>
+        <span class="star" id="s6">⭐</span>
+      </div>
+
+      <div class="score-chip" id="score-chip">⭐ Estrellas ganadas: 0</div>
+
+      <div class="q-card">
+        <div class="q-num" id="q-num">🐶 Pregunta 1</div>
+        <div class="q-text" id="q-text"></div>
+      </div>
+
+      <div class="opts" id="opts"></div>
+      <div class="feedback" id="feedback"></div>
+      <button class="next-btn" id="next-btn">Siguiente ➜</button>
+    </div>
+
+    <div class="result" id="result">
+      <div class="result-confetti" id="r-animal"></div>
+      <div class="result-title" id="r-title"></div>
+      <div class="result-stars-row" id="r-stars"></div>
+      <div class="result-score" id="r-score"></div>
+      <div class="result-msg" id="r-msg"></div>
+      <button class="restart-btn" onclick="restart()">Jugar otra vez 🔄</button>
+    </div>
+
+  </div>
+
+  <div class="footer-deco">🌸 🦋 🌻 🎈 🌟 🦄 🎨</div>
+</div>
+
+<script>
+  const questions = [
+    { q: "¿Qué usamos principalmente para describir a una persona o cosa?", opts: ["Números","Adjetivos","Verbos","Sílabas"], correct: 1, explain: "¡Los adjetivos son las palabras mágicas para describir personas y cosas!" },
+    { q: "¿Cuál es un ejemplo de adjetivo?", opts: ["Correr","Casa","Bonito","Mesa"], correct: 2, explain: "¡Muy bien! \"Bonito\" describe cómo es algo. ¡Es un adjetivo!" },
+    { q: "¿Qué se describe en un texto literario descriptivo?", opts: ["Solo acciones","Características de personas, animales u objetos","Solo diálogos","Solo preguntas"], correct: 1, explain: "¡Correcto! Los textos descriptivos hablan de características de personas, animales y objetos." },
+    { q: "¿Cuál oración es una descripción?", opts: ["El perro corre rápido","El perro es pequeño y peludo","El perro ladra","El perro come"], correct: 1, explain: "¡Genial! \"Pequeño y peludo\" nos dice cómo ES el perro. ¡Eso es describir!" },
+    { q: "¿Para qué sirve una descripción?", opts: ["Para sumar","Para contar un cuento sin detalles","Para imaginar cómo es algo o alguien","Para dibujar números"], correct: 2, explain: "¡Exacto! Las descripciones nos ayudan a imaginar cómo son las cosas." },
+    { q: "¿Qué palabra describe tamaño?", opts: ["Grande","Cantar","Saltar","Comer"], correct: 0, explain: "¡Muy bien! \"Grande\" nos dice el tamaño. ¡Es un adjetivo de tamaño!" },
+    { q: "¿Qué se usa para hacer una descripción más clara?", opts: ["Adjetivos y detalles","Solo números","Solo verbos","Solo signos"], correct: 0, explain: "¡Perfecto! Los adjetivos y detalles hacen las descripciones más claras y bonitas." }
+  ];
+
+  const keys = ["A","B","C","D"];
+  const animals = ["🐶","🐱","🦊","🐸","🦄","🦁","🐯"];
+  let current = 0, score = 0, answered = false;
+
+  function resetStars() {
+    for (let i = 0; i < 7; i++) {
+      const s = document.getElementById("s" + i);
+      s.classList.remove("lit");
+    }
+  }
+
+  function lightStar(i) {
+    const s = document.getElementById("s" + i);
+    s.classList.remove("lit");
+    void s.offsetWidth;
+    s.classList.add("lit");
+  }
+
+  function render() {
+    const q = questions[current];
+    const pct = Math.round((current / questions.length) * 100);
+    document.getElementById("pbar").style.width = pct + "%";
+    document.getElementById("pbar-label").textContent = "Pregunta " + (current + 1) + " de " + questions.length;
+    document.getElementById("q-num").textContent = animals[current] + "  Pregunta " + (current + 1);
+    document.getElementById("q-text").textContent = q.q;
+    document.getElementById("score-chip").textContent = "⭐ Estrellas ganadas: " + score;
+
+    const fb = document.getElementById("feedback");
+    fb.className = "feedback";
+    fb.textContent = "";
+
+    const nb = document.getElementById("next-btn");
+    nb.className = "next-btn";
+
+    const opts = document.getElementById("opts");
+    opts.innerHTML = "";
+    q.opts.forEach((opt, i) => {
+      const btn = document.createElement("button");
+      btn.className = "opt-btn";
+      btn.innerHTML = '<span class="opt-key">' + keys[i] + '</span>' + opt;
+      btn.onclick = () => select(i, btn);
+      opts.appendChild(btn);
+    });
+    answered = false;
+  }
+
+  function select(i, btn) {
+    if (answered) return;
+    answered = true;
+    const q = questions[current];
+    const allBtns = document.querySelectorAll(".opt-btn");
+    allBtns.forEach(b => b.disabled = true);
+    const fb = document.getElementById("feedback");
+
+    if (i === q.correct) {
+      score++;
+      lightStar(current);
+      btn.classList.add("correct");
+      fb.className = "feedback correct show";
+      fb.textContent = "✅ " + q.explain;
+    } else {
+      btn.classList.add("wrong");
+      allBtns[q.correct].classList.add("correct");
+      fb.className = "feedback wrong show";
+      fb.textContent = "❌ La respuesta correcta es " + keys[q.correct] + ". " + q.explain;
+    }
+    document.getElementById("score-chip").textContent = "⭐ Estrellas ganadas: " + score;
+
+    const nb = document.getElementById("next-btn");
+    nb.className = "next-btn show";
+    nb.textContent = current < questions.length - 1 ? "Siguiente ➜" : "Ver mi resultado 🎉";
+  }
+
+  document.getElementById("next-btn").onclick = () => {
+    current++;
+    if (current >= questions.length) showResult();
+    else render();
+  };
+
+  function showResult() {
+    document.getElementById("quiz-main").style.display = "none";
+    const rs = document.getElementById("result");
+    rs.className = "result show";
+
+    const pct = score / questions.length;
+    let animal, title, msg, starsText;
+    if (pct === 1) {
+      animal = "🏆"; title = "¡CAMPEÓN TOTAL!";
+      msg = "¡Respondiste todo perfecto! Eres una superestrella de las palabras. ¡Eres increíble!";
+      starsText = "⭐⭐⭐⭐⭐";
+    } else if (pct >= 0.7) {
+      animal = "🦄"; title = "¡Muy bien hecho!";
+      msg = "¡Casi lo logras todo! Eres muy inteligente. ¡Sigue practicando y lo lograrás!";
+      starsText = "⭐⭐⭐⭐";
+    } else if (pct >= 0.4) {
+      animal = "🐸"; title = "¡Buen intento!";
+      msg = "¡Vas muy bien! Practica un poco más y serás un experto en adjetivos.";
+      starsText = "⭐⭐⭐";
+    } else {
+      animal = "🐣"; title = "¡No te rindas!";
+      msg = "¡Cada error nos enseña algo nuevo! Vuelve a intentarlo y verás cómo mejoras.";
+      starsText = "⭐⭐";
+    }
+
+    document.getElementById("r-animal").textContent = animal;
+    document.getElementById("r-title").textContent = title;
+    document.getElementById("r-stars").textContent = starsText;
+    document.getElementById("r-score").textContent = score + " / " + questions.length;
+    document.getElementById("r-msg").textContent = msg;
+  }
+
+  function restart() {
+    current = 0;
+    score = 0;
+    resetStars();
+    document.getElementById("quiz-main").style.display = "block";
+    document.getElementById("result").className = "result";
+    render();
+  }
+
+  resetStars();
+  render();
+</script>
+</body>
+</html>
